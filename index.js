@@ -1,7 +1,13 @@
 const express = require('express');
 
-const app= express();
+const bookRouter=require('./route/books')
 
+require('dotenv').config()
+const cors=require('cors')
+const morgan=require('morgan')
+const app= express();
+const PORT=process.env.PORT || 3000
+const mongoose=require('mongoose')
 
 
 
@@ -12,56 +18,32 @@ let books=[
 ]
 
 app.use(express.json())
+app.use(cors(
+{
+    origin:["http://localhost:3000"]
+}
+))
+
+app.use(morgan('short'))
+
+app.use('/books',bookRouter)
+
+
+
+
 
 app.get('/',(req,res)=>{
     res.json(books)
 })
 
-app.post('/books',(req,res)=>{
-   const bookData=req.body;
-
-   const newBook={
-    id: books.length+1,
-    title: bookData.title,
-    Author: bookData.Author
-   }
-
-   books.push(newBook)
-   
-   res.status(201).json(newBook)
-})
-
-app.get('/books/:id',(req,res)=>{
-
-    const book=books.find(u=>u.id ==req.params.id)
-
-    if(!book) return res.status(404).send('book not found')
-    res.json(book)
-})
-
-app.put('/books/:id',(req,res)=>{
-
-    const book=books.find(u=>u.id ==req.params.id)
-
-    if(!book) return res.status(404).send('book not found')
-    res.json(book)
-
-    book.title=req.body.title
-    book.Author=req.body.Author
-
-    res.json(book)
-})
 
 
-app.delete('/books/:id',(req,res)=>{
+// connect to mongodb
 
-   books= books.filter(u=>u.id !=req.params.id)
-res.send(`book ${req.params.id} deleted`)
-})
+mongoose.connect(process.env.MONGO_URI)
+.then(()=> console.log('✅connected to mongodb'))
+.catch((err)=>console.log('❌error connecting to mongodb',err))
 
-
-
-
-app.listen(3000,()=>{
-    console.log('server is runnning on port 3000')
+app.listen(PORT,()=>{
+    console.log(`server is runnning on port ${PORT}`)
 })
